@@ -1,0 +1,37 @@
+[package]
+name = "rencore"
+version = "0.1.0"
+edition = "2024"
+description = "The Encore converter to MusicXML, PDF and MuseScore written in Rust."
+license = "GPL-3.0-or-later"
+authors = ["Patrick Gaumond (https://github.com/gaumondp)"]
+repository = "https://github.com/gaumondp/rencore"
+default-run = "rencore"
+
+[dependencies]
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+eframe = { version = "0.38.0", optional = true, default-features = false, features = ["default_fonts", "glow", "links"] }
+png = { version = "0.18.1", optional = true }
+rfd = { version = "0.18.0", optional = true }
+sys-locale = "0.3.2"
+
+# Gives the Windows program its icon.
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[features]
+default = ["gui"]
+gui = ["dep:eframe", "dep:rfd", "dep:png"]
+# Saves a picture of the window for the README (see the README); not in releases.
+screenshot = ["gui"]
+
+# The window. On Windows it has no console, so double-clicking it shows no terminal.
+[[bin]]
+name = "rencore"
+path = "src/main.rs"
+required-features = ["gui"]
+
+# The command line, for terminals and scripts.
+[[bin]]
+name = "rencore-cli"
+path = "src/bin/rencore-cli.rs"

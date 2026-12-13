@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            name: REncore-macos-apple-silicon
+          # The older Intel runner image was retired in December 2025; this one replaces it.
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            name: REncore-macos-intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo test
+      - run: cargo build --release --target ${{ matrix.target }}
+      - name: Make the application (opens with a double-click, no terminal)
+        run: |
+          packaging/macos/build-app.sh target/${{ matrix.target }}/release/rencore dist
+          mkdir pack
+          cp -R dist/REncore.app pack/
+          cp target/${{ matrix.target }}/release/rencore-cli README.md COPYING pack/
+          ditto -c -k --keepParent pack ${{ matrix.name }}.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.name }}.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+      - run: cargo build --release
+      - name: Package
+        shell: bash
+        run: |
+          mkdir dist
+          cp target/release/rencore.exe target/release/rencore-cli.exe README.md COPYING dist/
+          cd dist && 7z a ../REncore-windows.zip .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: REncore-windows.zip
