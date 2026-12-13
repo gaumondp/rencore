@@ -37,6 +37,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: ${{ matrix.name }}.zip
+          prerelease: ${{ contains(github.ref_name, '-') }}
 
   windows:
     runs-on: windows-latest
@@ -54,3 +55,4 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: REncore-windows.zip
+          prerelease: ${{ contains(github.ref_name, '-') }}
